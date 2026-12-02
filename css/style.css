@@ -123,6 +123,13 @@ button.envelope { display: block; border: 0; padding: 0; cursor: pointer; font: 
 .yell-hint { margin: 16px 0 0; font: 400 .66rem var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #8a6f66; }
 @keyframes slam { from { transform: scale(2.6) rotate(10deg); opacity: 0; } 55% { opacity: 1; } to { transform: none; } }
 @keyframes shout { from { transform: translate(-3px, 1px) rotate(-2deg); } to { transform: translate(3px, -1px) rotate(2deg); } }
+.yell-opts { display: grid; gap: 10px; margin-top: 18px; }
+.yell-opts p { margin: 0 0 2px; font: 600 .7rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--velvet); }
+.yell-opts button {
+  min-height: 48px; padding: 10px 16px; border-radius: 12px; cursor: pointer; touch-action: manipulation;
+  border: 1px solid rgba(122, 23, 48, .35); background: rgba(255, 255, 255, .55); color: #3a2228; font: italic 500 1.08rem/1.3 var(--serif);
+}
+.yell-opts button:active { background: var(--velvet); color: #f6e6c6; }
 .lol { position: fixed; bottom: -60px; z-index: 21; font-size: 2.4rem; pointer-events: none; animation: floatup 2.8s ease-out forwards; }
 @keyframes floatup { to { transform: translateY(-115vh) rotate(var(--r)); opacity: .2; } }
 

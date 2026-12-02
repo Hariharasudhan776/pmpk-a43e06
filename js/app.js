@@ -5,14 +5,15 @@ const BIRTHDAY = { year: 2026, month: 12, day: 3 };
 const FILM = ["videos/film.mp4"]; // all scenes joined into one (sources: videos/01-06.mp4, kept off GitHub)
 
 const PHOTOS = [
-  { alt: "Her, laughing", tag: "that laugh", roast: "Your face at my reels. “You're crazy,” says the crazy one." },
+  // a list = a different line on every tap
+  { alt: "Her, laughing", tag: "that laugh", roast: ["I'd send a thousand more reels just to hear that laugh once. 🤍", "That laugh is my favourite notification.", "You laugh, and six thousand kilometres feel like nothing."] },
   { alt: "Her, close-up", tag: "the stare", roast: "The stare. And look, the piggy nose, front and centre 🐷😂" },
   { alt: "Her, smiling", tag: "full battery", roast: "Smile: 100%. Brain cells: loading, dummy babe." },
   { alt: "Her in a plaid shirt", tag: "farmer era", roast: "Dressed like a gardener. Plants still scared." },
-  { alt: "Her, looking at the mountains", tag: "somewhere quiet", roast: "Resting after leg day. Overdid it again." },
+  { alt: "Her, looking at the mountains", tag: "somewhere quiet", roast: ["Some people feel like home. Distance just hasn't heard yet. 🏔️", "Quiet places, loud heart.", "The mountains are pretty. You're still the view.", "Wherever you're looking, I hope one day it's at me, in person."] },
   { alt: "Her in a flower top", tag: "flowers", roast: "Only printed flowers survive near you. The cactus says hi." },
-  { alt: "Her with hoop earrings", tag: "main character", roast: "Deep in thought. About sleeping by nine." },
-  { alt: "Her in black and white", tag: "in grey", roast: "Even in black and white, that piggy nose wins." },
+  { alt: "Her with hoop earrings", tag: "main character", roast: ["Main character energy. I'm just happy to be in your story. ✨", "Plot twist: the stranger from Sunday City stayed.", "Every scene gets better the moment you walk into it."] },
+  { alt: "Her in black and white", tag: "in grey", roast: ["Those eyes. Those curls. I still don't have a word for it.", "I don't know where this goes yet. I just know you've always felt different. 🤍", "Even in black and white, you're the colour in my day."] },
   { alt: "Her, sleepy eyes, black and white", tag: "sleepy eyes", roast: "Me: it's only ten.<br>You: already gone. Good night, piggy." },
 ];
 
@@ -91,16 +92,18 @@ function unlock(preview, ceremony) {
     setupFilm();
     reveal();
     scrollTo(0, 0);
+    const late = Date.now() > UNLOCK_AT + 10 * 60e3; // she slept through midnight (you can test it with ?preview&late)
+    if ((late && !preview) || new URLSearchParams(location.search).has("late")) setTimeout(lateAmbush, 1400);
   };
   if (ceremony && !calm) { $("locked").classList.add("opening"); setTimeout(show, 1600); } else show();
 }
 
 function buildGallery() {
   $("grid").innerHTML = PHOTOS.map((p, i) => `
-    <button type="button" class="card reveal" aria-pressed="false" style="--tilt:${[-1.6, 1.2, -0.8][i % 3]}deg">
+    <button type="button" class="card reveal" aria-pressed="false" data-i="${i}" style="--tilt:${[-1.6, 1.2, -0.8][i % 3]}deg">
       <span class="print">
         <span class="side front"><img src="images/${pad(i + 1)}.jpg" alt="${p.alt}" loading="lazy" width="720" height="900"></span>
-        <span class="side back"><p>${p.roast}</p><span class="x" aria-hidden="true">x</span></span>
+        <span class="side back"><p>${[].concat(p.roast)[0]}</p><span class="x" aria-hidden="true">x</span></span>
       </span>
       <span class="cap">${p.tag}</span>
     </button>`).join("");
@@ -108,7 +111,15 @@ function buildGallery() {
 
 document.addEventListener("click", (e) => {
   const card = e.target.closest(".card");
-  if (card) card.setAttribute("aria-pressed", String(card.getAttribute("aria-pressed") !== "true"));
+  if (!card) return;
+  const flipToBack = card.getAttribute("aria-pressed") !== "true";
+  const lines = [].concat(PHOTOS[card.dataset.i]?.roast ?? []);
+  if (flipToBack && lines.length > 1) { // next line each time she turns it over
+    const n = (+card.dataset.n || 0) % lines.length;
+    card.querySelector(".back p").innerHTML = lines[n];
+    card.dataset.n = n + 1;
+  }
+  card.setAttribute("aria-pressed", String(flipToBack));
 });
 
 function reveal() {
@@ -187,6 +198,27 @@ function pop(emojis, n = 9) { // emojis floating up the screen
     e.addEventListener("animationend", () => e.remove());
     document.body.append(e);
   }
+}
+
+// She opens it long after midnight: ambush, plus one question (her answer pings you).
+function lateAmbush() {
+  const t = new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Prague", hour: "2-digit", minute: "2-digit" });
+  note("Excuse me?! 😤", `It's ${t} in Czechia.`, "U f*cker, I worked more than half a day on this and you slept peacefully. Even on your birthday. 😤😴", ["😤", "😴", "😂"]);
+  clearTimeout(yellTimer); // stays up until she answers
+  const opts = $("yell-opts"), excuses = ["I was sleeping like a grandma 😴", "I was busy (I wasn't) 🙄", "Sorry babe, I love it already 🥺"];
+  opts.innerHTML = "<p>So, why only now?</p>" + excuses.map((x) => `<button type="button">${x}</button>`).join("");
+  opts.hidden = false; $("yell-hint").hidden = true;
+  opts.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    e.stopPropagation();
+    ping("Why so late? 😤", `She opened it at ${t} Prague and said: "${b.textContent}"`, "zzz").catch(() => {});
+    opts.hidden = true; $("yell-hint").hidden = false;
+    $("yell-line").textContent = "Excuse accepted. Barely.";
+    $("yell-small").textContent = "Now scroll down. Happy birthday, sleepyhead 🎂";
+    pop(["🎂", "😂", "💗"], 7);
+    yellTimer = setTimeout(() => ($("yell").hidden = true), 3500);
+  };
 }
 
 // She tries to open it before midnight: yell at her. (You preview with ?preview in the link.)
@@ -355,7 +387,10 @@ $("fb-send").addEventListener("click", async () => {
 if (!opened && Date.now() < UNLOCK_AT) ping("She opened your link 👀", `${ord(count("visits"))} visit. Still sealed, she's about to get roasted.`, "eyes").catch(() => {});
 $("peek").addEventListener("click", yell);
 $("envelope").addEventListener("click", yell);
-$("yell").addEventListener("click", () => { $("yell").hidden = true; clearTimeout(yellTimer); });
+$("yell").addEventListener("click", () => {
+  if (!$("yell-opts").hidden) return; // she has to answer first
+  $("yell").hidden = true; clearTimeout(yellTimer);
+});
 
 if (Date.now() >= UNLOCK_AT) unlock(false, false);
 else if (new URLSearchParams(location.search).has("preview")) unlock(true, false);
