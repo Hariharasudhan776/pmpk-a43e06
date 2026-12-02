@@ -252,31 +252,31 @@ $("compliment").addEventListener("click", (e) => {
 
 // ---------- feedback quiz: the "wrong" answer makes the boy run off with the Next button ----------
 const QUIZ = [
-  // roasting her (the wrong answers are her classic excuses)
+  // roasts (nothing the chat or the film already said)
   { q: "Will you accept that you're a cute little piggy?", right: "Yes, I agree 😮‍💨", wrong: "No! You're the piggy, you idiot" },
-  { q: "Why does everything you cook burn?", right: "Because I can't cook 😮‍💨", wrong: "The pan was too hot. Not my fault." },
-  { q: "Why do your plants keep dying?", right: "I kill them. RIP plants 🥀", wrong: "I loved them too much. They drowned in love." },
-  { q: "Why is it always good night at nine?", right: "Because I'm a grandma 😮‍💨", wrong: "I'm not sleepy, my phone is" },
-  { q: "Who's the laziest, fattest, fluffiest thing in your house?", right: "My cat. And me. 😮‍💨", wrong: "My cat is just big-boned" },
-  // what she thinks of me, since March
-  { q: "Since March, have I been the best part of your day?", right: "Yes, sadly 🙄", wrong: "No, my cat is" },
-  { q: "Am I annoying or adorable?", right: "Adorably annoying 😤", wrong: "Annoying. Even my cat agrees." },
-  { q: "Who misses whom more?", right: "I miss you more 🥺", wrong: "You miss me more, obviously" },
-  { q: "Will we finally meet next year?", right: "Yes, we will 🤞", wrong: "Let's see… good night 😴" },
-  { q: "Am I the best thing that happened to you this year?", right: "Yes 🙄❤️", wrong: "My cat. Then food. Then you." },
-  { q: "Rate this birthday surprise", right: "10/10, I'm crying", wrong: "6/10, my cat could do better" },
+  { q: "Who's more dramatic in this relationship?", right: "Me, by a mile 🎭", wrong: "You. Always you." },
+  { q: "Who loses an argument and still acts like she won?", right: "Me, with style 💅", wrong: "I never lose. Ever." },
+  { q: "How many selfies does it take you to post one?", right: "Forty. Minimum. 🤳", wrong: "One take, I'm naturally perfect" },
+  { q: "Who acts tough but is secretly a total softie?", right: "Me 🥺", wrong: "I'm made of steel" },
+  // a little flirting
+  { q: "If I were there right now, what would you give me?", right: "The longest hug 🤗", wrong: "A handshake 🤝" },
+  { q: "Do you smile when my name pops up on your phone?", right: "Every single time 🙈", wrong: "Nope, totally normal face" },
+  { q: "Am I allowed to call you beautiful today?", right: "Yes, say it again 🥰", wrong: "No, you're too late" },
+  { q: "Who's lucky to have who?", right: "We both are 💗", wrong: "You're lucky. Only you." },
+  { q: "Be honest: have you blushed even once on this page?", blush: true },
+  { q: "Rate this birthday surprise", right: "10/10, I'm crying", wrong: "6/10, could be better" },
 ];
 const TAUNTS = ["Catch me if you can, ha ha 😂", "Even your cat knows the answer 😹", "Nope 😜", "Wrong answer, piggy 🐷", "Catch me if you can 🏃", "Try again, dummy babe 😂", "Not that one 🙈", "Brain cells loading… 🧠", "Too slow 😝"];
 const runner = $("runner"), nextBtn = $("q-next");
 document.body.append(runner); // fixed positioning must not sit inside the animated page
-let qi = 0, pick = null, tries = 0, dodges = 0, runTimer = null, bubbleTimer = null, homeToken = 0;
+let qi = 0, pick = null, tries = 0, dodges = 0, blushLog = [], runTimer = null, bubbleTimer = null, homeToken = 0;
 
 function showQuestion() {
-  const { q, right, wrong } = QUIZ[qi];
-  pick = null; tries = 0; dodges = 0;
+  const { q, right, wrong, blush } = QUIZ[qi];
+  pick = null; tries = 0; dodges = 0; blushLog = [];
   $("q-step").textContent = `Question ${qi + 1} of ${QUIZ.length}`;
   $("q-text").textContent = q;
-  const opts = Math.random() < 0.5 ? [right, wrong] : [wrong, right];
+  const opts = blush ? ["Yes 🙈", "No 😐"] : Math.random() < 0.5 ? [right, wrong] : [wrong, right];
   $("q-opts").innerHTML = opts.map((o) => `<button type="button" class="q-opt" role="radio" aria-checked="false">${o}</button>`).join("");
 }
 function say(text) {
@@ -352,15 +352,34 @@ $("q-opts").addEventListener("click", (e) => {
   const b = e.target.closest(".q-opt");
   if (!b) return;
   [...$("q-opts").children].forEach((o) => o.setAttribute("aria-checked", String(o === b)));
+  if (QUIZ[qi].blush) return blushed(b.textContent);
   pick = b.textContent;
   if (pick === QUIZ[qi].wrong) { tries++; runAway(); } else comeBack();
 });
+// "Have you blushed?" Yes gets double-checked, No gets sulked at. No running away here.
+function blushed(answer) {
+  blushLog.push(answer);
+  if (answer === "Yes 🙈") {
+    $("q-text").textContent = "Really? 🤨🧐";
+    $("q-opts").innerHTML = ["Yes, really 🙈", "Okay, maybe a little 😳"].map((o) => `<button type="button" class="q-opt" role="radio" aria-checked="false">${o}</button>`).join("");
+    pick = null;
+    return;
+  }
+  pick = answer;
+  if (answer === "No 😐") { say("Okay. Life sucks 😔"); pop(["😔", "💔", "😔"], 5); }
+  else { say("Knew it 😏💗"); pop(["💗", "😳", "🙈"], 9); }
+}
 // She tries to grab the button while he runs: he dodges before the tap lands.
 nextBtn.addEventListener("pointerdown", (e) => { if (runTimer) { e.preventDefault(); dodges++; hop(); say("Too slow 😝"); } });
 nextBtn.addEventListener("click", () => {
   if (runTimer || pick === QUIZ[qi].wrong) return;
   if (!pick) { $("q-step").textContent = "Pick one first, dummy 🙄"; return; }
-  const { q, right, wrong } = QUIZ[qi];
+  const { q, right, wrong, blush } = QUIZ[qi];
+  if (blush) {
+    ping(`Quiz ${qi + 1}/${QUIZ.length}: ${q}`, blushLog.join(" → ") + (pick === "No 😐" ? " (life sucks 😔)" : " 😏"), "blush").catch(() => {});
+    if (++qi < QUIZ.length) showQuestion();
+    return;
+  }
   const story = tries ? `but first she picked "${wrong}" ${tries}x and chased the button ${dodges}x 😂` : "straight away 😇";
   ping(`Quiz ${qi + 1}/${QUIZ.length}: ${q}`, `"${right}" ${story}`, tries ? "rofl" : "innocent").catch(() => {});
   if (++qi < QUIZ.length) showQuestion();
