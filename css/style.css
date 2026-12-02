@@ -220,6 +220,17 @@ section { margin-top: 120px; }
 .chapters h3 { margin: 0 0 8px; font: 500 clamp(1.5rem, 3vw, 2rem)/1.2 var(--serif); }
 .chapters p { margin: 0; max-width: 40em; color: #e5d8ca; }
 
+/* Us, someday */
+.us { max-width: 460px; margin-left: auto; margin-right: auto; }
+.us-card { position: relative; margin: 0 0 40px; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.us-card img { display: block; width: 100%; height: auto; }
+.us-card::before { content: ""; position: absolute; inset: 0 0 45% 0; background: linear-gradient(rgba(10, 5, 8, .62), transparent); pointer-events: none; }
+.us-card figcaption {
+  position: absolute; top: 0; left: 0; right: 0; padding: 26px 24px; text-align: center;
+  font: 500 clamp(1.35rem, 5.6vw, 1.7rem)/1.18 var(--serif); letter-spacing: 0; text-transform: none; color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .7);
+}
+
 /* Quote */
 .quote { margin: 140px auto 0; max-width: 880px; text-align: center; }
 .quote blockquote { margin: 0; }
