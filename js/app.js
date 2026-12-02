@@ -222,12 +222,21 @@ function lateAmbush() {
 }
 
 // She tries to open it before midnight: yell at her. (You preview with ?preview in the link.)
+// Each try gets a new yell; after the last one it keeps cycling the later ones.
+const YELLS = [
+  ["STUPID.", "I said 12 AM. Not now.", "Can you use the small little thing in your head at least once in your lifetime, babe? 😂😂😂"],
+  ["AGAIN?! 😤", "You dummy idiot f*cker. It says 12. Not now.", "Wait till 12. It's nothing big, mine's not even that good. Just wait and watch. 😂"],
+  ["Third time?! 🙄", "The countdown is right there, genius.", "Sit. Wait. Drink some water. 😂"],
+  ["STOP TAPPING. 😤", "The button isn't getting any more open.", "Every tap adds one more minute. (It doesn't. But stop.) 😂"],
+  ["I'm telling your cat. 😹", "Patience: 0%. Brain cells: also 0%.", "See you at 12, dummy babe. 😂"],
+];
 function yell() {
   if (opened) return;
-  note("STUPID.", "I said 12 AM. Not now.", "Can you use the small little thing in your head at least once in your lifetime, babe? 😂😂😂");
+  const n = count("yells");
+  note(...(n <= YELLS.length ? YELLS[n - 1] : YELLS[2 + ((n - 3) % (YELLS.length - 2))]));
   const env = $("envelope");
   env.classList.remove("shake"); void env.offsetWidth; env.classList.add("shake");
-  ping("She got yelled at 😂", `${ord(count("yells"))} time she tried to open it early.`, "rofl").catch(() => {});
+  ping("She got yelled at 😂", `${ord(n)} time she tried to open it early.`, "rofl").catch(() => {});
 }
 
 // Compliment machine: compliments, technically.
