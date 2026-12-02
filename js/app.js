@@ -2,11 +2,11 @@
 const BIRTHDAY = { year: 2026, month: 12, day: 3 };
 
 // Film clips from Google Flow, played in order. If the first one is missing, the photo reel plays instead.
-const FILM = ["videos/01.mp4", "videos/02.mp4", "videos/03.mp4", "videos/04.mp4", "videos/05.mp4", "videos/06.mp4"];
+const FILM = ["videos/film.mp4"]; // all scenes joined into one (sources: videos/01-06.mp4, kept off GitHub)
 
 const PHOTOS = [
   { alt: "Her, laughing", tag: "that laugh", roast: "Your face at my reels. “You're crazy,” says the crazy one." },
-  { alt: "Her, close-up", tag: "the stare", roast: "Me: did you burn it again?<br>You: this exact look." },
+  { alt: "Her, close-up", tag: "the stare", roast: "The stare. And look, the piggy nose, front and centre 🐷😂" },
   { alt: "Her, smiling", tag: "full battery", roast: "Smile: 100%. Brain cells: loading, dummy babe." },
   { alt: "Her in a plaid shirt", tag: "farmer era", roast: "Dressed like a gardener. Plants still scared." },
   { alt: "Her, looking at the mountains", tag: "somewhere quiet", roast: "Resting after leg day. Overdid it again." },
@@ -112,7 +112,7 @@ document.addEventListener("click", (e) => {
 });
 
 function reveal() {
-  document.querySelectorAll(".chapters li, .quote, .film").forEach((el) => el.classList.add("reveal"));
+  document.querySelectorAll(".msg, .chat-day, .typing, .quote, .film").forEach((el) => el.classList.add("reveal"));
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { threshold: 0.12 });
@@ -252,35 +252,63 @@ function say(text) {
   b.textContent = text; b.classList.add("on");
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => b.classList.remove("on"), 1400);
 }
-function placeRunner(x, y) {
+function placeRunner(x, y, backwards = false) {
   const [px] = (runner.style.translate.match(/-?[\d.]+/g) || [x]).map(Number);
-  if (Math.abs(x - px) > 4) runner.classList.toggle("flip", x < px);
+  if (Math.abs(x - px) > 4) runner.classList.toggle("flip", (x < px) !== backwards);
   runner.style.translate = `${x}px ${y}px`; // translate, not transform: the flip (scale) must not mirror the position
 }
+const rnd = (a, b) => a + Math.random() * Math.max(10, b - a);
+// A different escape for every question. Each picks where he goes next (and how).
+const MODES = [
+  { cls: "m-run", say: "Catch me if you can, ha ha 😂", every: 950, go: (W, H) => placeRunner(rnd(80, W - 210), rnd(70, H - 190)) },
+  { cls: "m-bounce", say: "Boing boing 🦘", every: 1000, go: (W, H) => placeRunner(rnd(80, W - 210), rnd(110, H - 190)) },
+  { cls: "m-poof", say: "Poof 💨 where am I?", every: 1200, go: (W, H) => {
+      runner.classList.add("gone");
+      setTimeout(() => { placeRunner(rnd(80, W - 210), rnd(70, H - 190)); runner.classList.remove("gone"); pop(["💨"], 2); }, 280);
+    } },
+  { cls: "m-roll", say: "Wheeee 🤸", every: 1100, go: (W, H) => placeRunner(rnd(80, W - 210), rnd(70, H - 190)) },
+  { cls: "m-moon", say: "Moonwalk 🕺", every: 1600, go: (W, H) => placeRunner(rnd(80, W - 210), rnd(70, H - 190), true) },
+  { cls: "m-float", say: "Bye bye 🎈", every: 2200, go: (W, H) => placeRunner(rnd(80, W - 210), rnd(110, H * 0.55)) },
+  { cls: "m-orbit", say: "Round and round 🌀", every: 50, go: (W, H) => {
+      orbitA += 0.11; const r = Math.min(W - 250, H - 260, 260) / 2 + 40;
+      placeRunner(W / 2 - 75 + Math.cos(orbitA) * r, H / 2 - 80 + Math.sin(orbitA) * r);
+    } },
+  { cls: "m-zoom", say: "Cat zoomies 😹", every: 420, go: (W, H) => placeRunner(rnd(80, W - 210), rnd(70, H - 190)) },
+  { cls: "m-sneak", say: "Shhh 🤫", every: 1000, go: (W, H) => placeRunner(rnd(80, W - 210), H - 200) },
+  { cls: "m-peek", say: "Can't see me 🙈", every: 1300, go: (W, H) => {
+      const left = Math.random() < 0.5;
+      runner.classList.toggle("flip", !left); // face into the screen
+      runner.style.translate = `${left ? -46 : W - 120}px ${rnd(80, H - 200)}px`;
+    } },
+];
+let orbitA = 0;
+const mode = () => MODES[qi % MODES.length];
 function hop() {
-  const W = innerWidth, H = innerHeight;
-  placeRunner(80 + Math.random() * Math.max(10, W - 290), 70 + Math.random() * Math.max(10, H - 260));
-  if (Math.random() < 0.45) say(TAUNTS[Math.floor(Math.random() * TAUNTS.length)]);
+  mode().go(innerWidth, innerHeight);
+  if (mode().cls !== "m-orbit" && Math.random() < 0.4) say(TAUNTS[Math.floor(Math.random() * TAUNTS.length)]);
 }
 function runAway() {
   homeToken++;
   pop(["😂", "🤣", "😹"], 7);
   if (runTimer) return say(TAUNTS[0]);
   const r = $("q-slot").getBoundingClientRect();
+  runner.className = `runner ${mode().cls}`;
   runner.style.transition = "none";
-  runner.classList.remove("flip");
   placeRunner(r.left + r.width / 2 - 118, r.top - 52); // boy appears next to the button and grabs it
   runner.hidden = false; $("boy").classList.add("away");
   $("carry").append(nextBtn);
   void runner.offsetWidth; runner.style.transition = "";
-  say("Catch me if you can, ha ha 😂");
+  say(mode().say);
+  if (mode().cls === "m-orbit") orbitA = Math.atan2(r.top - innerHeight / 2, r.left - innerWidth / 2);
   setTimeout(hop, 350);
-  runTimer = setInterval(hop, 950);
+  runTimer = setInterval(hop, mode().every);
 }
 function comeBack() {
   say("Good girl 🤭"); pop(["🤭", "😂", "🤭"], 7);
   if (!runTimer) return;
   clearInterval(runTimer); runTimer = null;
+  runner.classList.remove("gone");
+  runner.className = runner.className.replace(/m-(orbit|poof|peek)/, "m-run"); // walk home normally
   const r = $("q-slot").getBoundingClientRect(), token = ++homeToken;
   placeRunner(r.left + r.width / 2 - 118, r.top - 52);
   setTimeout(() => {
