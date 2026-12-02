@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A letter for Pumpkin</title>
+  <meta name="description" content="Sealed until midnight in Prague.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#140b10">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 90C10 62 2 40 12 22 22 6 44 8 50 26 56 8 78 6 88 22 98 40 90 62 50 90Z' fill='%237a1730'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main>
+    <!-- ============ Sealed: before 00:00 Prague ============ -->
+    <section id="locked" class="sealed" aria-labelledby="locked-h">
+      <p class="kicker">Prague · 00:00</p>
+      <h1 id="locked-h" class="display">A letter, sealed<br><em>until midnight.</em></h1>
+
+      <button type="button" class="envelope" id="envelope" aria-label="Open the letter">
+        <span class="flap"></span>
+        <span class="seal"><span></span></span>
+      </button>
+
+      <button id="peek" class="open-btn" type="button">Open your letter <span aria-hidden="true">💌</span></button>
+
+      <div class="countdown" role="timer" aria-label="Time until the letter opens">
+        <div class="unit" id="cd-days-box"><span id="cd-d">0</span><small>days</small></div>
+        <div class="unit"><span id="cd-h">00</span><small>hours</small></div>
+        <div class="unit"><span id="cd-m">00</span><small>minutes</small></div>
+        <div class="unit"><span id="cd-s">00</span><small>seconds</small></div>
+      </div>
+    </section>
+
+    <!-- ============ Open: after 00:00 Prague (or preview) ============ -->
+    <div id="unlocked" hidden>
+      <p id="preview-pill" class="preview-pill" hidden>Preview · she sees the sealed letter until 00:00 Prague · <a href="./">back</a></p>
+
+      <header class="opening" aria-labelledby="hb-h">
+        <p class="kicker">3 December · Prague</p>
+        <h1 id="hb-h" class="display">Happy birthday,<br><em>Pumpkin.</em></h1>
+        <p class="script" aria-hidden="true">my crazy pumpkin</p>
+        <p class="lede">Good morning, sleepyhead. You slept through your own birthday midnight. Classic.</p>
+        <div class="distance" aria-label="From India to the Czech Republic">
+          <span>India</span>
+          <svg viewBox="0 0 300 40" aria-hidden="true"><path d="M6 32 Q150 -14 294 32" /><circle cx="6" cy="32" r="3"/><circle cx="294" cy="32" r="3"/></svg>
+          <span>Czechia</span>
+        </div>
+        <p class="tiny">about six thousand kilometres, one reel at a time</p>
+      </header>
+
+      <!-- Film -->
+      <section class="film" aria-labelledby="film-h">
+        <h2 id="film-h" class="label">A short film about us</h2>
+        <div class="screen">
+          <video id="film-video" playsinline preload="metadata" hidden></video>
+          <div id="reel" class="reel" role="img" aria-label="A slow slideshow of her photos">
+            <div class="reel-frames" id="reel-frames"></div>
+            <p class="reel-line" id="reel-line" aria-live="polite"></p>
+          </div>
+          <button id="film-play" class="film-play" type="button" aria-label="Play the film"><span></span></button>
+        </div>
+        <p class="film-caption" id="film-caption">Some scenes haven't happened yet. Some never will, like you cooking without fire.</p>
+      </section>
+
+      <!-- Story chapters -->
+      <section class="chapters" aria-labelledby="story-h">
+        <h2 id="story-h" class="label">How it went</h2>
+        <ol>
+          <li><span class="num">I</span><h3>Strangers in Sunday City</h3><p>Last year, in a game city. You had no idea what you were getting into.</p></li>
+          <li><span class="num">II</span><h3>A username</h3><p>You gave a stranger your Instagram. Bold. Questionable. Not a day missed since March.</p></li>
+          <li><span class="num">III</span><h3>Day and night</h3><p>Good morning, every day. Good night at nine, like a grandma. Sometimes suspiciously early. I'm patient.</p></li>
+          <li><span class="num">IV</span><h3>Reels, every single day</h3><p>I send reels. You laugh. Then you call me crazy. Pick one.</p></li>
+          <li><span class="num">V</span><h3>Things only we know</h3><p>Little secrets, lots of surprises. Not even the same city yet, and you still can't get rid of me.</p></li>
+          <li><span class="num">VI</span><h3>Small print, dummy babe</h3><p>Piggy nose. Burnt pans. Dead plants, one brave cactus. A fat, lazy, fluffy black cat 😹. Gym queen. Brain still loading.</p></li>
+        </ol>
+      </section>
+
+      <!-- Klaus -->
+      <figure class="quote">
+        <blockquote><p>“Take all the time you need, love. I'll wait.”</p></blockquote>
+        <figcaption>in the spirit of Klaus Mikaelson</figcaption>
+      </figure>
+
+      <!-- Photos -->
+      <section class="gallery" aria-labelledby="pics-h">
+        <h2 id="pics-h" class="label">Exhibit: you</h2>
+        <p class="hint">Tap a photo. Brace yourself.</p>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section class="machine" aria-labelledby="machine-h">
+        <h2 id="machine-h" class="label">Compliment machine</h2>
+        <p class="hint">Honest compliments, freshly made. Tap at your own risk.</p>
+        <button id="compliment" class="open-btn" type="button">Give me a compliment <span aria-hidden="true">💌</span></button>
+      </section>
+
+      <aside class="ps" aria-label="Postscript">
+        <p class="script" aria-hidden="true">P.S.</p>
+        <p>You wished me after 11 am on my birthday. I threatened one emoji on the 4th. Only teasing. Mostly. Here's yours, at midnight sharp.</p>
+      </aside>
+
+      <footer class="closing">
+        <p class="script big" aria-hidden="true">love u, piggy</p>
+        <p class="sr-only">love u, piggy</p>
+        <p class="lede">Go eat cake. Someone else baked it, so it's not burnt.</p>
+        <p class="sign">— your crazy one, in India</p>
+      </footer>
+
+      <!-- One last thing: her feedback -->
+      <section class="feedback" aria-labelledby="fb-h">
+        <h2 id="fb-h" class="label">One last thing</h2>
+        <p class="fb-sorry">I didn't do much for this birthday. A website, from six thousand kilometres away. Next one, I'll be there, with a cake you didn't burn.</p>
+        <p class="fb-sorry small">Now, a quick feedback form about me. Answer carefully.</p>
+        <div class="fb-card">
+          <img class="boy" id="boy" src="images/boy.png" alt="" width="233" height="336">
+          <span class="bubble card-bubble" id="boy-bubble" aria-live="polite"></span>
+
+          <!-- Quiz: pick the "wrong" answer and the boy runs off with the Next button -->
+          <div id="quiz">
+            <p class="q-step" id="q-step"></p>
+            <p class="fb-ask" id="q-text" aria-live="polite"></p>
+            <div class="q-opts" id="q-opts" role="radiogroup" aria-labelledby="q-text"></div>
+            <div class="q-slot" id="q-slot"><button id="q-next" class="open-btn" type="button">Next <span aria-hidden="true">→</span></button></div>
+          </div>
+
+          <div id="fb-free" hidden>
+            <p class="fb-nit">Found a mistake on this page? Don't be a nitpicker <span aria-hidden="true">😂😂</span> …Okay, just kidding. Tell me what it is. I won't say anything <span aria-hidden="true">🤐</span></p>
+            <label for="fb-text" class="fb-ask">Anything else? Be honest, I promise I won't read it <span aria-hidden="true">🤥</span></label>
+            <textarea id="fb-text" rows="4" maxlength="1200" placeholder="Mistakes you found, complaints, love letters…"></textarea>
+            <button id="fb-send" class="open-btn" type="button">Send it <span aria-hidden="true">🙈</span></button>
+            <p id="fb-status" class="fb-status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- the boy, running off with the Next button -->
+        <div id="runner" class="runner" hidden>
+          <span class="bubble" id="bubble"></span>
+          <span class="runbody"><span class="arm"></span><span class="leg"></span><span class="leg two"></span><img src="images/boy-run.png" alt="" width="229" height="268"></span>
+          <span class="carry" id="carry"></span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Slam note: the early-open yell, and the compliment machine -->
+  <div id="yell" class="yell" role="alert" hidden>
+    <div class="yell-card">
+      <p class="yell-big" id="yell-big">STUPID.</p>
+      <p class="yell-line" id="yell-line">I said 12 AM. Not now.</p>
+      <p class="yell-small" id="yell-small">Can you use the small little thing in your head at least once in your lifetime, babe? 😂😂😂</p>
+      <p class="yell-hint">tap anywhere to close</p>
+    </div>
+  </div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
