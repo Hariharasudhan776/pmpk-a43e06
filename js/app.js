@@ -6,15 +6,15 @@ const FILM = ["videos/film.mp4"]; // all scenes joined into one (sources: videos
 
 const PHOTOS = [
   // a list = a different line on every tap
-  { alt: "Her, laughing", tag: "that laugh", roast: ["I'd send a thousand more reels just to hear that laugh once. 🤍", "That laugh is my favourite notification.", "You laugh, and six thousand kilometres feel like nothing."] },
+  { alt: "Her, laughing", tag: "that laugh", roast: ["I'd send a thousand more reels just to hear that laugh once. 🤍", "That laugh is my favourite notification. 😘", "You laugh, and six thousand kilometres feel like nothing. ❤️"] },
   { alt: "Her, close-up", tag: "the stare", roast: "The stare. And look, the piggy nose, front and centre 🐷😂" },
   { alt: "Her, smiling", tag: "full battery", roast: "Smile: 100%. Brain cells: loading, dummy babe." },
   { alt: "Her in a plaid shirt", tag: "farmer era", roast: "Dressed like a gardener. Plants still scared." },
-  { alt: "Her, looking at the mountains", tag: "somewhere quiet", roast: ["Some people feel like home. Distance just hasn't heard yet. 🏔️", "Quiet places, loud heart.", "The mountains are pretty. You're still the view.", "Wherever you're looking, I hope one day it's at me, in person."] },
+  { alt: "Her, looking at the mountains", tag: "somewhere quiet", roast: ["Some people feel like home. Distance just hasn't heard yet. 🏔️❤️", "Quiet places, loud heart. ❤️", "The mountains are pretty. You're still the view. 😘", "Wherever you're looking, I hope one day it's at me, in person. ❤️"] },
   { alt: "Her in a flower top", tag: "flowers", roast: "Only printed flowers survive near you. The cactus says hi." },
-  { alt: "Her with hoop earrings", tag: "main character", roast: ["Main character energy. I'm just happy to be in your story. ✨", "Plot twist: the stranger from Sunday City stayed.", "Every scene gets better the moment you walk into it."] },
-  { alt: "Her in black and white", tag: "in grey", roast: ["Those eyes. Those curls. I still don't have a word for it.", "I don't know where this goes yet. I just know you've always felt different. 🤍", "Even in black and white, you're the colour in my day."] },
-  { alt: "Her, sleepy eyes, black and white", tag: "sleepy eyes", roast: "Me: it's only ten.<br>You: already gone. Good night, piggy." },
+  { alt: "Her with hoop earrings", tag: "main character", roast: ["Main character energy. I'm just happy to be in your story. ✨", "Plot twist: the stranger from Sunday City stayed. ❤️", "Every scene gets better the moment you walk into it. 😘"] },
+  { alt: "Her in black and white", tag: "in grey", roast: ["Those eyes. Those curls. I still don't have a word for it. 😘", "I don't know where this goes yet. I just know you've always felt different. 🤍", "Even in black and white, you're the colour in my day. ❤️"] },
+  { alt: "Her, sleepy eyes, black and white", tag: "sleepy eyes", roast: "Me: it's only ten.<br>You: already gone. Good night, piggy. 😘" },
 ];
 
 const REEL_LINES = [
@@ -181,6 +181,7 @@ let yellTimer = null;
 function note(big, line, small, emojis = ["🤣", "😂", "😂"]) {
   const box = $("yell");
   $("yell-big").textContent = big; $("yell-line").textContent = line; $("yell-small").textContent = small;
+  $("yell-line").hidden = !line; $("yell-small").hidden = !small;
   box.hidden = false;
   const card = box.firstElementChild;
   card.style.animation = "none"; void card.offsetWidth; card.style.animation = ""; // replay the slam
@@ -222,18 +223,17 @@ function lateAmbush() {
 }
 
 // She tries to open it before midnight: yell at her. (You preview with ?preview in the link.)
-// Each try gets a new yell; after the last one it keeps cycling the later ones.
+// A new yell for each of the first three tries; from the 4th on, just this.
 const YELLS = [
   ["STUPID.", "I said 12 AM. Not now.", "Can you use the small little thing in your head at least once in your lifetime, babe? 😂😂😂"],
   ["AGAIN?! 😤", "You dummy idiot f*cker. It says 12. Not now.", "Wait till 12. It's nothing big, mine's not even that good. Just wait and watch. 😂"],
   ["Third time?! 🙄", "The countdown is right there, genius.", "Sit. Wait. Drink some water. 😂"],
-  ["STOP TAPPING. 😤", "The button isn't getting any more open.", "Every tap adds one more minute. (It doesn't. But stop.) 😂"],
-  ["I'm telling your cat. 😹", "Patience: 0%. Brain cells: also 0%.", "See you at 12, dummy babe. 😂"],
 ];
+const LAST_YELL = ["F*ck u, babe 😊", "", "", ["😊", "😘", "😂"]];
 function yell() {
   if (opened) return;
   const n = count("yells");
-  note(...(n <= YELLS.length ? YELLS[n - 1] : YELLS[2 + ((n - 3) % (YELLS.length - 2))]));
+  note(...(YELLS[n - 1] || LAST_YELL));
   const env = $("envelope");
   env.classList.remove("shake"); void env.offsetWidth; env.classList.add("shake");
   ping("She got yelled at 😂", `${ord(n)} time she tried to open it early.`, "rofl").catch(() => {});
